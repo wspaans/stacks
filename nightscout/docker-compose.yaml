@@ -1,0 +1,64 @@
+version: '3.8'
+services:
+  nightscout:
+    image: nightscout/cgm-remote-monitor:latest
+    container_name: nightscout
+    environment:
+      MONGO_CONNECTION: mongodb://mongo:27017/nightscout
+      AUTH_DEFAULT_ROLES: readable
+      ALARM_HIGH: off
+      ALARM_LOW: off
+      ALARM_TIMEAGO_URGENT: off
+      ALARM_TIMEAGO_WARN: off
+      ALARM_TYPES: simple
+      ALARM_URGENT_HIGH: off
+      ALARM_URGENT_LOW: off
+      API_SECRET: ${API_SECRET}
+      CAGE_DISPLAY: days
+      CAGE_ENABLE_ALERTS: false
+      CAGE_INFO: 48
+      CAGE_URGENT: 96
+      CAGE_WARN: 72
+      CUSTOM_TITLE: Nightscout
+      DEVICESTATUS_ADVANCED: true
+      DISPLAY_UNITS: mmol/l
+      ENABLE: careportal basal dbsize rawbg iob maker openaps cob bwp cage iage sage boluscalc pushover treatmentnotify loop pump profile cors ope
+      NIGHT_MODE: off
+      THEME: colors
+      SHOW_PLUGINS: openaps loop pump iob iage lage sage cage basal careportal dbsize
+      IAGE_ENABLE_ALERTS: false
+      LAGE_ENABLE_ALERTS: false
+      LOOP_ENABLE_ALERTS: false
+      OPENAPS_ENABLE_ALERTS: false
+      PUMP_ENABLE_ALERTS: false
+      PUMP_FIELDS: battery reservoir clock status
+      SHOW_FORECAST: ar2 openaps loop
+      SHOW_RAWBG: always
+      TIME_FORMAT: 24
+    ports:
+      - "1337:1337"
+    networks:
+      - nightscout_net
+    depends_on:
+      - mongo
+    volumes:
+      - /home/pi/docker/rpi-nightscout:/var/opt/ssl/:ro
+    restart: always
+
+  mongo:
+    image: mongo:4.4.9
+    container_name: mongo
+    volumes:
+      - ./data:/data/db
+    ports:
+      - "27017:27017"
+      - "27018:27018"
+      - "27019:27019"
+      - "28017:28017"
+    restart: always
+    networks:
+      - nightscout_net
+
+networks:
+  nightscout_net:
+    driver: bridge
