@@ -1,1 +1,104 @@
-# here should come the ci/cd pipeline for the stacks
+name: Docker Compose Auto-Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    name: Auto-Deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Detect changed services
+        id: detect
+        run: |
+          # Get list of changed docker-compose files
+          CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD | grep -E 'docker-compose\.(yml|yaml)$' | sed 's|/docker-compose\.[yamlyml]*$||' | sort | uniq)
+          
+          echo "Detected changed services: $CHANGED_FILES"
+          
+          # Check for manual services (sonarqube, jenkins, gitea, gitea-runner)
+          MANUAL_SERVICES=""
+          AUTO_SERVICES=""
+          
+          for service in $CHANGED_FILES; do
+            case "$service" in
+              sonarqube|jenkins|gitea|gitea-runner)
+                MANUAL_SERVICES="$MANUAL_SERVICES $service"
+                ;;
+              *)
+                AUTO_SERVICES="$AUTO_SERVICES $service"
+                ;;
+            esac
+          done
+          
+          echo "Manual services: $MANUAL_SERVICES"
+          echo "Auto services: $AUTO_SERVICES"
+          
+          # Set outputs
+          echo "manual_services=$MANUAL_SERVICES" >> $GITHUB_OUTPUT
+          echo "auto_services=$AUTO_SERVICES" >> $GITHUB_OUTPUT
+          
+          # For immich, check if it's a major version change
+          if [[ " $CHANGED_FILES " == *" immich "* ]]; then
+            # Extract version from docker-compose.yaml
+            CURRENT_VERSION=$(grep -E 'IMMICH_VERSION:|image.*immich-' immich/docker-compose.yaml | head -1 | grep -oE 'v?[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+            PREV_VERSION=$(git show HEAD~1:immich/docker-compose.yaml 2>/dev/null | grep -E 'IMMICH_VERSION:|image.*immich-' | head -1 | grep -oE 'v?[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+            
+            echo "Current immich version: $CURRENT_VERSION"
+            echo "Previous immich version: $PREV_VERSION"
+            
+            if [ -n "$CURRENT_VERSION" ] && [ -n "$PREV_VERSION" ]; then
+              CURRENT_MAJOR=$(echo "$CURRENT_VERSION" | grep -oE '^[0-9]+' | head -1)
+              PREV_MAJOR=$(echo "$PREV_VERSION" | grep -oE '^[0-9]+' | head -1)
+              
+              if [ "$CURRENT_MAJOR" != "$PREV_MAJOR" ]; then
+                echo "::warning::Immich major version changed from $PREV_MAJOR to $CURRENT_MAJOR - requires manual approval"
+                MANUAL_SERVICES="$MANUAL_SERVICES immich"
+                AUTO_SERVICES=$(echo "$AUTO_SERVICES" | sed "s/ immich//g")
+                echo "manual_services=$MANUAL_SERVICES" >> $GITHUB_OUTPUT
+                echo "auto_services=$AUTO_SERVICES" >> $GITHUB_OUTPUT
+              fi
+            fi
+          fi
+
+      - name: List Manual Services
+        if: steps.detect.outputs.manual_services != ''
+        run: |
+          echo "::notice::The following services require manual deployment:"
+          echo "${{ steps.detect.outputs.manual_services }}"
+          echo ""
+          echo "To deploy manually, run on the Proxmox LXC:"
+          for service in ${{ steps.detect.outputs.manual_services }}; do
+            echo "  cd /path/to/stacks/$service && docker compose pull && docker compose up -d"
+          done
+
+      - name: Deploy Auto Services
+        if: steps.detect.outputs.auto_services != ''
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H $SSH_HOST >> ~/.ssh/known_hosts 2>/dev/null || true
+          
+          echo "Auto-deploying services: ${{ steps.detect.outputs.auto_services }}"
+          for service in ${{ steps.detect.outputs.auto_services }}; do
+            echo "Deploying $service..."
+            ssh -o StrictHostKeyChecking=no $SSH_USER@$SSH_HOST "cd /path/to/stacks/$service && docker compose pull && docker compose up -d"
+          done
+          
+          rm -f ~/.ssh/id_rsa
+
+      - name: No Changes
+        if: steps.detect.outputs.auto_services == '' && steps.detect.outputs.manual_services == ''
+        run: echo "No docker-compose files were changed. Skipping deployment."

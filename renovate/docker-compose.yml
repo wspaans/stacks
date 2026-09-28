@@ -1,0 +1,10 @@
+services:
+  renovate:
+    image: renovate/renovate:44.43.1
+    container_name: renovate
+    restart: unless-stopped
+    env_file:
+      - .env
+
+    volumes:
+      - ./renovate-config:/usr/src/app/config

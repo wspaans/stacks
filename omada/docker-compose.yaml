@@ -1,7 +1,7 @@
 services:
   omada:
     container_name: omada
-    image: mbentley/omada-controller:latest
+    image: mbentley/omada-controller:5.14.22
     restart: unless-stopped
     ulimits:
       nofile:
