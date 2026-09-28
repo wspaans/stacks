@@ -137,6 +137,7 @@ zfs-pool/
 ### File Ownership
 
 All files and directories under /srv/fileshare are owned by:
+
 - **User:** willemjan (UID: 1001)
 - **Group:** willemjan (GID: 1001)
 - **Permissions:** 0755 (directories), 0644 (files)
@@ -149,7 +150,7 @@ All files and directories under /srv/fileshare are owned by:
 
 **File:** /etc/network/interfaces
 
-```
+``` text
 auto lo
 iface lo inet loopback
 
@@ -172,6 +173,7 @@ iface eth0 inet static
 ### Network Environment
 
 Known devices on the same subnet (192.168.2.0/24):
+
 - 192.168.2.53 (DNS server)
 - 192.168.2.55 (Nextcloud server)
 - 192.168.2.61 (Unknown Proxmox VM)
@@ -234,6 +236,7 @@ Known devices on the same subnet (192.168.2.0/24):
 ### Samba Features
 
 #### Shadow Copy (Previous Versions)
+
 - **Enabled:** Yes (via shadow_copy2 VFS module)
 - **Snapshot Directory:** .zfs/snapshot
 - **Snapshot Format:** autosnap_%Y-%m-%d_%H:%M:%S_daily
@@ -243,12 +246,14 @@ Known devices on the same subnet (192.168.2.0/24):
 **Note:** This allows Windows clients to access previous versions of files through the "Previous Versions" tab in file properties, leveraging ZFS snapshots from the Proxmox host.
 
 #### Share Access Control
+
 - **Authentication:** User-based (security = user)
 - **Guest Access:** Disabled (map to guest = never)
 - **Valid User:** willemjan (only user with access)
 - **Force User:** All files created as willemjan
 
 #### Share Separation
+
 - **fileshare:** Full access to all files including Fotos
 - **documents:** Access to fileshare BUT Fotos directory is hidden (veto files)
   - This allows different access patterns for different use cases
@@ -287,7 +292,7 @@ Known devices on the same subnet (192.168.2.0/24):
 
 ### Directory Structure
 
-```
+``` text
 /srv/
 └── fileshare/                          (Mounted from zfs-pool/data/fileshare)
     ├── 109408463.pdf                      (1.7M)
@@ -369,11 +374,11 @@ Known devices on the same subnet (192.168.2.0/24):
 
 ### System Users
 
-| User | UID | GID | Home | Shell | Notes |
-|------|-----|-----|------|-------|-------|
-| root | 0 | 0 | /root | /bin/bash | System administrator |
-| willemjan | 1001 | 1001 | (none) | /bin/false | Samba user, no shell access |
-| sync | 4 | 65534 | /bin | /bin/sync | System user |
+| User       | UID   | GID   | Home  | Shell       | Notes                       |
+|------------|-------|-------|-------|-------------|-----------------------------|
+| root       | 0     | 0     | /root | /bin/bash   | System administrator        |
+| willemjan  | 1001  | 1001  | (none)| /bin/false  | Samba user, no shell access |
+| sync       | 4     | 65534 | /bin  | /bin/sync   | System user                 |
 
 ### File Permissions
 
@@ -398,7 +403,7 @@ Known devices on the same subnet (192.168.2.0/24):
 ### Log Files
 
 | Log File | Location | Purpose |
-|----------|----------|---------|
+| ---------- | ---------- | --------- |
 | Samba Logs | /var/log/samba/ | Samba service logs |
 | Samba Log | /var/log/samba/log.smbd | SMB daemon log |
 | Samba NMB Log | /var/log/samba/log.nmbd | NetBIOS daemon log |
@@ -414,12 +419,14 @@ Known devices on the same subnet (192.168.2.0/24):
 ### Current Package Status
 
 As of 2026-09-26:
+
 - **Upgradable Packages:** 47
 - **Security Updates:** Included in above
 - **Distribution:** Debian 12 (bookworm) - oldstable
 
 **Pending Updates Include:**
-```
+
+``` text
 base-files, bash, bind9-dnsutils, bind9-host, bind9-libs, distro-info-data, dpkg,
 inetutils-telnet, krb5-locales, libc-bin, libc-l10n, libc6, libcap2, libcap2-bin,
 libgcrypt20, libgnutls30, libgssapi-krb5-2, libk5crypto3, libkrb5-3,
@@ -513,18 +520,21 @@ printf 'Test email from %s\n' "$(hostname)" | mail -s "Debian unattended-upgrade
 After any update, verify:
 
 1. **Samba Services:**
+
    ```bash
    systemctl status smbd nmbd
    smbclient -L localhost -U willemjan
    ```
 
 2. **Mount Points:**
+
    ```bash
    mount | grep zfs-pool
    df -h /srv/fileshare
    ```
 
 3. **Network Connectivity:**
+
    ```bash
    ping 192.168.2.254
    ping 192.168.2.55
@@ -532,6 +542,7 @@ After any update, verify:
    ```
 
 4. **File Access:**
+
    ```bash
    ls -la /srv/fileshare/Fotos | head
    ls -la /srv/fileshare | head

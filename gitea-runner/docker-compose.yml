@@ -1,0 +1,13 @@
+services:
+  runner:
+    image: gitea/act_runner:latest
+    container_name: gitea-runner
+    restart: unless-stopped
+    environment:
+      - GITEA_INSTANCE_URL=http://192.168.2.52:3000
+      - GITEA_RUNNER_REGISTRATION_TOKEN=AEN5oHZxjZUq4X8Q2n3a1NAQO69GaL3EyoRc0SDV
+      - GITEA_RUNNER_NAME=homelab-runner
+    volumes:
+      - ./data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    network_mode: "host" # simpelste optie in een homelab

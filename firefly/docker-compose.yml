@@ -1,0 +1,37 @@
+services:
+  app:
+    image: fireflyiii/core:latest
+    hostname: app
+    container_name: firefly_iii_core
+    restart: always
+    volumes:
+      - firefly_iii_upload:/var/www/html/storage/upload
+    env_file: .env
+    ports:
+      - "80:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: mariadb:lts
+    container_name: firefly_iii_db
+    restart: always
+    environment:
+      - MYSQL_RANDOM_ROOT_PASSWORD=yes
+      - MYSQL_USER=firefly
+      - MYSQL_PASSWORD=${DB_PASSWORD}
+      - MYSQL_DATABASE=firefly
+    volumes:
+      - firefly_iii_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      retries: 12
+  cron:
+    image: alpine
+    container_name: firefly_iii_cron
+    restart: always
+    command: sh -c "echo '0 3 * * * wget -qO- http://app:8080/api/v1/cron/${STATIC_CRON_TOKEN};echo' | crontab - && crond -f -L /dev/stdout"
+volumes:
+  firefly_iii_upload:
+  firefly_iii_db:
