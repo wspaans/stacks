@@ -14,6 +14,7 @@ When upgrading SonarQube in Docker, the application will enter **maintenance mod
 ## Upgrade Procedure
 
 ### 1. Check current version
+
 ```bash
 # Check your current SonarQube version
 docker exec sonarqube cat /opt/sonarqube/version.txt
@@ -23,6 +24,7 @@ docker inspect sonarqube --format='{{.Config.Image}}'
 ```
 
 ### 2. Stop and remove the SonarQube container
+
 ```bash
 # Stop the running container
 docker stop sonarqube
@@ -35,6 +37,7 @@ docker rm sonarqube
 ```
 
 For docker-compose:
+
 ```bash
 # Stop the services
 docker-compose down
@@ -43,6 +46,7 @@ docker-compose down
 ```
 
 ### 3. Pull the new SonarQube image
+
 ```bash
 # Pull the specific version you want to upgrade to
 docker pull sonarqube:community  # for latest community edition
@@ -51,6 +55,7 @@ docker pull sonarqube:10.8-community
 ```
 
 ### 4. Start the new container
+
 ```bash
 # Using docker-compose (recommended):
 docker-compose up -d
@@ -74,11 +79,15 @@ docker run -d --name sonarqube \
 After starting the new container, SonarQube will be in **maintenance mode**. This is normal.
 
 1. Open your browser and navigate to:
-   ```
+
+   ``` text
    http://<your-server>:9000/setup
+
    ```
+
    If you have a custom context path (e.g., `/sonar`), use:
-   ```
+
+   ``` text
    http://<your-server>:9000/sonar/setup
    ```
 
@@ -91,11 +100,13 @@ After starting the new container, SonarQube will be in **maintenance mode**. Thi
 5. SonarQube will automatically restart and exit maintenance mode
 
 **If the migration fails:** Check the container logs:
+
 ```bash
 docker logs sonarqube
 ```
 
 ### 6. Verify the upgrade
+
 ```bash
 # Check the new version
 docker exec sonarqube cat /opt/sonarqube/version.txt
@@ -106,13 +117,17 @@ docker exec sonarqube cat /opt/sonarqube/version.txt
 ## Troubleshooting Maintenance Mode
 
 ### "Database needs to be migrated" message
+
 This is the **expected behavior**. You MUST visit the `/setup` page to complete the migration.
 
 ### Stuck in maintenance mode after accessing /setup
+
 1. Check the migration status in the logs:
+
    ```bash
    docker logs sonarqube
    ```
+
 2. Look for errors like:
    - Database connection issues
    - Plugin incompatibility
@@ -120,6 +135,7 @@ This is the **expected behavior**. You MUST visit the `/setup` page to complete 
 3. If the migration failed, fix the issue and restart the container
 
 ### If you restored from backup and want to try again
+
 1. Stop the container: `docker stop sonarqube`
 2. Remove the container: `docker rm sonarqube`
 3. Ensure your database is restored to the pre-upgrade state

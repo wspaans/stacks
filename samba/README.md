@@ -31,6 +31,7 @@ This document provides comprehensive infrastructure documentation for the LXC co
 ## Infrastructure Overview
 
 ### Purpose
+
 This LXC container provides SMB/CIFS file sharing services for the home network, serving as the central NAS storage point. The container implements a secure, performant file sharing solution with the following characteristics:
 
 - **Primary Role:** Samba File Server
@@ -40,7 +41,7 @@ This LXC container provides SMB/CIFS file sharing services for the home network,
 
 ### Architecture Diagram
 
-```
+```text
 Proxmox Host
 ├── ZFS Pool: zfs-pool
 │   └── Dataset: zfs-pool/data/fileshare (1.5TB)
@@ -64,34 +65,34 @@ Consumers:
 
 ### Basic Information
 
-| Parameter | Value | Notes |
-|-----------|-------|-------|
-| **Hostname** | samba | FQDN: samba.local |
-| **Container ID** | 115 | Proxmox VE LXC ID (inferred from /dev/mapper/pve-vm--115--disk--0) |
-| **IP Address** | 192.168.2.66/24 | Static assignment |
-| **MAC Address** | bc:24:11:ae:43:e4 | Virtual NIC |
-| **Network Interface** | eth0 | Bridged to Proxmox host |
-| **Default Gateway** | 192.168.2.254 | Proxmox host or router |
-| **DNS Server** | 192.168.2.53 | Local DNS |
+| Parameter             | Value             | Notes                                                              |
+|-----------------------|-------------------|--------------------------------------------------------------------|
+| **Hostname**          | samba             | FQDN: samba.local                                                  |
+| **Container ID**      | 115               | Proxmox VE LXC ID (inferred from /dev/mapper/pve-vm--115--disk--0) |
+| **IP Address**        | 192.168.2.66/24   | Static assignment                                                  |
+| **MAC Address**       | bc:24:11:ae:43:e4 | Virtual NIC                                                        |
+| **Network Interface** | eth0              | Bridged to Proxmox host                                            |
+| **Default Gateway**   | 192.168.2.254     | Proxmox host or router                                             |
+| **DNS Server**        | 192.168.2.53      | Local DNS                                                          |
 
 ### Operating System
 
-| Parameter | Value | Notes |
-|-----------|-------|-------|
-| **Distribution** | Debian GNU/Linux 12 | Code name: bookworm |
-| **Kernel** | 7.0.14-4-pve | Proxmox VE kernel |
-| **Architecture** | x86_64 | AMD64 |
-| **Container Type** | LXC (Privileged) | Running on Proxmox VE |
-| **Init System** | systemd | Standard Debian |
+| Parameter          | Value               | Notes                 |
+|--------------------|---------------------|-----------------------|
+| **Distribution**   | Debian GNU/Linux 12 | Code name: bookworm   |
+| **Kernel**         | 7.0.14-4-pve        | Proxmox VE kernel     |
+| **Architecture**   | x86_64              | AMD64                 |
+| **Container Type** | LXC (Privileged)    | Running on Proxmox VE |
+| **Init System**    | systemd             | Standard Debian       |
 
 ### Resource Allocation
 
-| Resource | Allocated | Current Usage | Notes |
-|----------|-----------|---------------|-------|
-| **CPU** | Host shared | Low (0.89 load avg) | No CPU limits |
-| **Memory** | 1.0 GiB | ~20 MiB used | With 512 MiB swap |
-| **Root Disk** | 3.9 GiB ext4 | 893 MiB used (24%) | /dev/mapper/pve-vm--115--disk--0 |
-| **Data Storage** | ZFS passthrough | 985 GB used | See Storage Architecture |
+| Resource         | Allocated       | Current Usage       | Notes                            |
+|------------------|-----------------|---------------------|----------------------------------|
+| **CPU**          | Host shared     | Low (0.89 load avg) | No CPU limits                    |
+| **Memory**       | 1.0 GiB         | ~20 MiB used        | With 512 MiB swap                |
+| **Root Disk**    | 3.9 GiB ext4    | 893 MiB used (24%)  | /dev/mapper/pve-vm--115--disk--0 |
+| **Data Storage** | ZFS passthrough | 985 GB used         | See Storage Architecture         |
 
 ### Container Creation Date
 
@@ -115,7 +116,7 @@ Consumers:
 
 ### ZFS Dataset Structure
 
-```
+```text
 zfs-pool/
 └── data/
     └── fileshare/          (1.5TB ZFS dataset)
@@ -126,11 +127,11 @@ zfs-pool/
 
 ### Mount Points
 
-| Mount Point | ZFS Dataset | Size | Used | Available | Mount Type |
-|-------------|-------------|------|------|----------|------------|
-| / | pve-vm--115--disk--0 | 3.9G | 893M | 2.8G | ext4 |
-| /srv/fileshare | zfs-pool/data/fileshare | 1.5T | 58G | 1.4T | zfs |
-| /srv/fileshare/Fotos | zfs-pool/data/fileshare/Fotos | 2.3T | 904G | 1.4T | zfs |
+| Mount Point          | ZFS Dataset                   | Size | Used | Available | Mount Type |
+| -------------------- |-------------------------------|------|------|-----------|------------|
+| /                    | pve-vm--115--disk--0          | 3.9G | 893M | 2.8G      | ext4       |
+| /srv/fileshare       | zfs-pool/data/fileshare       | 1.5T | 58G  | 1.4T      | zfs        |
+| /srv/fileshare/Fotos | zfs-pool/data/fileshare/Fotos | 2.3T | 904G | 1.4T      | zfs        |
 
 **Note:** The Fotos directory appears both as a directory within /srv/fileshare AND as a separate mount point. The separate mount takes precedence, providing dedicated ZFS dataset for photos.
 
@@ -262,29 +263,29 @@ Known devices on the same subnet (192.168.2.0/24):
 
 ### Samba User
 
-| Parameter | Value |
-|-----------|-------|
-| **Username** | willemjan |
-| **Full Name** | Willem-Jan |
-| **UID** | 1001 |
-| **SID** | S-1-5-21-1701036458-298671065-3949196478-1000 |
-| **Domain** | SAMBA |
-| **Password Last Set** | 2022-09-11 10:56:30 UTC |
-| **Password Expires** | Never |
+| Parameter             | Value                                         |
+|-----------------------|-----------------------------------------------|
+| **Username**          | willemjan                                     |
+| **Full Name**         | Willem-Jan                                    |
+| **UID**               | 1001                                          |
+| **SID**               | S-1-5-21-1701036458-298671065-3949196478-1000 |
+| **Domain**            | SAMBA                                         |
+| **Password Last Set** | 2022-09-11 10:56:30 UTC                       |
+| **Password Expires**  | Never                                         |
 
 **Important:** The Samba password is separate from the system password. Use `smbpasswd willemjan` to change.
 
 ### Running Services
 
-| Service | Status | Description | Start Time |
-|---------|--------|-------------|------------|
-| smbd | active (running) | Samba SMB Daemon | 2026-09-08 05:27:22 UTC |
-| nmbd | active (running) | Samba NMB (NetBIOS) Daemon | 2026-09-08 05:27:21 UTC |
-| ssh | active (running) | SSH Server | 2026-09-08 05:27:23 UTC |
-| cron | active (running) | Cron Daemon | 2026-09-08 05:27:22 UTC |
-| postfix | active (running) | Mail Transport Agent | 2026-09-08 05:27:22 UTC |
-| dbus | active (running) | D-Bus System Message Bus | Boot |
-| systemd-journald | active (running) | Journal Service | Boot |
+| Service          | Status           | Description                | Start Time              |
+|------------------|------------------|----------------------------|-------------------------|
+| smbd             | active (running) | Samba SMB Daemon           | 2026-09-08 05:27:22 UTC |
+| nmbd             | active (running) | Samba NMB (NetBIOS) Daemon | 2026-09-08 05:27:21 UTC |
+| ssh              | active (running) | SSH Server                 | 2026-09-08 05:27:23 UTC |
+| cron             | active (running) | Cron Daemon                | 2026-09-08 05:27:22 UTC |
+| postfix          | active (running) | Mail Transport Agent       | 2026-09-08 05:27:22 UTC |
+| dbus             | active (running) | D-Bus System Message Bus   | Boot                    |
+| systemd-journald | active (running) | Journal Service            | Boot                    |
 
 ---
 
