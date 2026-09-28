@@ -28,7 +28,7 @@ services:
       interval: 10s
       retries: 12
   cron:
-    image: alpine:3.18
+    image: alpine:3.24
     container_name: firefly_iii_cron
     restart: always
     command: sh -c "echo '0 3 * * * wget -qO- http://app:8080/api/v1/cron/${STATIC_CRON_TOKEN};echo' | crontab - && crond -f -L /dev/stdout"
