@@ -76,7 +76,7 @@ jobs:
           echo ""
           echo "To deploy manually, run on the Proxmox LXC:"
           for service in ${{ steps.detect.outputs.manual_services }}; do
-            echo "  cd /path/to/stacks/$service && docker compose pull && docker compose up -d"
+            echo "  cd /opt/$service && docker compose pull && docker compose up -d"
           done
 
       - name: Deploy Auto Services
@@ -94,7 +94,7 @@ jobs:
           echo "Auto-deploying services: ${{ steps.detect.outputs.auto_services }}"
           for service in ${{ steps.detect.outputs.auto_services }}; do
             echo "Deploying $service..."
-            ssh -o StrictHostKeyChecking=no $SSH_USER@$SSH_HOST "cd /path/to/stacks/$service && docker compose pull && docker compose up -d"
+            ssh -o StrictHostKeyChecking=no $SSH_USER@$SSH_HOST "cd /opt/$service && docker compose pull && docker compose up -d"
           done
           
           rm -f ~/.ssh/id_rsa
