@@ -1,6 +1,6 @@
 services:
   db:
-    image: mariadb:lts
+    image: mariadb:10.11.8
     command: --transaction-isolation=READ-COMMITTED --binlog-format=ROW
     restart: always
     volumes:
@@ -12,7 +12,7 @@ services:
       - MYSQL_USER=nextcloud
 
   redis:
-    image: redis:alpine
+    image: redis:7.2.4-alpine
     restart: always
 
   app:
