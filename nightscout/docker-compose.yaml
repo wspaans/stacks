@@ -45,7 +45,7 @@ services:
     restart: always
 
   mongo:
-    image: mongo:4.4.30
+    image: mongo:9.0.2
     container_name: mongo
     volumes:
       - ./data:/data/db
