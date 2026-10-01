@@ -12,7 +12,7 @@ services:
       - MYSQL_USER=nextcloud
 
   redis:
-    image: redis:7.2.4-alpine
+    image: redis:8.10.2-alpine
     restart: always
 
   app:
