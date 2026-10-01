@@ -13,7 +13,7 @@ services:
       db:
         condition: service_healthy
   db:
-    image: mariadb:10.11.19
+    image: mariadb:13.0.2
     container_name: firefly_iii_db
     restart: always
     environment:
