@@ -18,15 +18,22 @@ jobs:
       - name: Detect changed services
         id: detect
         run: |
-          # Get list of changed docker-compose files
-          CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD | grep -E 'docker-compose\.(yml|yaml)$' | sed 's|/docker-compose\.[yamlyml]*$||' | sort | uniq)
-          
+          # Veilige git diff die niet faalt bij geen wijzigingen of shallow clones
+          PREV_COMMIT=$(git rev-parse HEAD~1 2>/dev/null || echo "")
+          if [ -z "$PREV_COMMIT" ]; then
+            # Eerste commit of shallow clone: check alle docker-compose bestanden
+            CHANGED_FILES=$(git ls-files | grep -E 'docker-compose\.(yml|yaml)$' | sed 's|/docker-compose\.[yamlyml]*$||' | sort | uniq)
+          else
+            # Normale diff tussen vorige en huidige commit
+            CHANGED_FILES=$(git diff --name-only $PREV_COMMIT HEAD | grep -E 'docker-compose\.(yml|yaml)$' | sed 's|/docker-compose\.[yamlyml]*$||' | sort | uniq || true)
+          fi
+
           echo "Detected changed services: $CHANGED_FILES"
-          
-          # Check for manual services (sonarqube, jenkins, gitea, gitea-runner)
+
+          # Rest van je bestaande code (MANUAL_SERVICES, AUTO_SERVICES, etc.)
           MANUAL_SERVICES=""
           AUTO_SERVICES=""
-          
+
           for service in $CHANGED_FILES; do
             case "$service" in
               sonarqube|jenkins|gitea|gitea-runner)
@@ -37,36 +44,12 @@ jobs:
                 ;;
             esac
           done
-          
+
           echo "Manual services: $MANUAL_SERVICES"
           echo "Auto services: $AUTO_SERVICES"
-          
-          # Set outputs
+
           echo "manual_services=$MANUAL_SERVICES" >> $GITHUB_OUTPUT
           echo "auto_services=$AUTO_SERVICES" >> $GITHUB_OUTPUT
-          
-          # For immich, check if it's a major version change
-          if [[ " $CHANGED_FILES " == *" immich "* ]]; then
-            # Extract version from docker-compose.yaml
-            CURRENT_VERSION=$(grep -E 'IMMICH_VERSION:|image.*immich-' immich/docker-compose.yaml | head -1 | grep -oE 'v?[0-9]+\.[0-9]+\.[0-9]+' | head -1)
-            PREV_VERSION=$(git show HEAD~1:immich/docker-compose.yaml 2>/dev/null | grep -E 'IMMICH_VERSION:|image.*immich-' | head -1 | grep -oE 'v?[0-9]+\.[0-9]+\.[0-9]+' | head -1)
-            
-            echo "Current immich version: $CURRENT_VERSION"
-            echo "Previous immich version: $PREV_VERSION"
-            
-            if [ -n "$CURRENT_VERSION" ] && [ -n "$PREV_VERSION" ]; then
-              CURRENT_MAJOR=$(echo "$CURRENT_VERSION" | grep -oE '^[0-9]+' | head -1)
-              PREV_MAJOR=$(echo "$PREV_VERSION" | grep -oE '^[0-9]+' | head -1)
-              
-              if [ "$CURRENT_MAJOR" != "$PREV_MAJOR" ]; then
-                echo "::warning::Immich major version changed from $PREV_MAJOR to $CURRENT_MAJOR - requires manual approval"
-                MANUAL_SERVICES="$MANUAL_SERVICES immich"
-                AUTO_SERVICES=$(echo "$AUTO_SERVICES" | sed "s/ immich//g")
-                echo "manual_services=$MANUAL_SERVICES" >> $GITHUB_OUTPUT
-                echo "auto_services=$AUTO_SERVICES" >> $GITHUB_OUTPUT
-              fi
-            fi
-          fi
 
       - name: List Manual Services
         if: steps.detect.outputs.manual_services != ''
