@@ -96,9 +96,9 @@ jobs:
             ssh-keyscan -H $SERVICE_HOST >> ~/.ssh/known_hosts 2>/dev/null || true
 
             # copy docker-compose.yml to container
-            echo "Copying docker-compose.yaml to ${SERVICE_USER}@${SERVICE_HOST}:${SERVICE_PATH}/"
-            cat ${service}/docker-compose.yaml | ssh -o StrictHostKeyChecking=no ${SERVICE_USER}@${SERVICE_HOST} \
-              "cat > ${SERVICE_PATH}/docker-compose.yaml"
+            echo "Copying docker-compose.yml to ${SERVICE_USER}@${SERVICE_HOST}:${SERVICE_PATH}/"
+            cat ${service}/docker-compose.yml | ssh -o StrictHostKeyChecking=no ${SERVICE_USER}@${SERVICE_HOST} \
+              "cat > ${SERVICE_PATH}/docker-compose.yml"
             
             # Deploy directly to container
             if [ "$USE_SUDO" = "true" ]; then
