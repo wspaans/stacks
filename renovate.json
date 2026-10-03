@@ -1,24 +1,30 @@
 {
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "local:homelab:manual-approval",
+    "local:homelab:immich-major-manual",
+    "local:homelab:auto-deploy",
+    "local:homelab:datastore-patch-only"
+  ],
   "presets": [
     {
       "name": "homelab:manual-approval",
       "description": "Services that require manual approval before deployment",
       "packageRules": [
         {
-          "matchPackageNames": [
-            "sonarqube",
-            "jenkins",
-            "gitea",
-            "gitea-runner"
+          "matchPackagePatterns": [
+            "(^|/)sonarqube$",
+            "(^|/)jenkins$",
+            "(^|/)jenkins(-[^/]+)?$",
+            "(^|/)gitea$",
+            "(^|/)gitea-runner$"
           ],
           "automerge": false,
           "prPriority": 30,
           "assignees": ["willemjan"],
           "labels": ["manual-approval", "security-critical"],
           "schedule": ["before 5am on monday"],
-          "branchTopic": "{{{depName}}}-manual-approval",
-          "commitMessageTopic": "Update {{{depName}}} to {{#if newValue}}{{newValue}}{{else}}{{newVersion}}{{/if}}",
-          "prTitle": "Update {{{depName}}} to {{#if newValue}}{{newValue}}{{else}}{{newVersion}}{{/if}}"
+          "branchTopic": "{{{depName}}}-manual-approval"
         }
       ]
     },
@@ -27,59 +33,76 @@
       "description": "Immich major versions require manual approval, minor/patch auto",
       "packageRules": [
         {
-          "matchPackageNames": ["immich"],
+          "matchPackagePatterns": ["(^|/)immich(-server|-web|-machine-learning)?$"],
           "matchUpdateTypes": ["major"],
           "automerge": false,
           "prPriority": 30,
           "assignees": ["willemjan"],
           "labels": ["manual-approval", "immich-major"],
           "schedule": ["before 5am on monday"],
-          "branchTopic": "immich-major-update",
-          "commitMessageTopic": "Update Immich to major version {{#if newValue}}{{newValue}}{{else}}{{newVersion}}{{/if}}",
-          "prTitle": "Update Immich to major version {{#if newValue}}{{newValue}}{{else}}{{newVersion}}{{/if}}"
+          "branchTopic": "immich-major-update"
         },
         {
-          "matchPackageNames": ["immich"],
+          "matchPackagePatterns": ["(^|/)immich(-server|-web|-machine-learning)?$"],
           "matchUpdateTypes": ["minor", "patch"],
           "automerge": true,
           "prPriority": 10,
-          "labels": ["auto-merge", "immich-minor-patch"],
-          "schedule": ["at any time"],
-          "branchTopic": "immich-minor-patch-update",
-          "commitMessageTopic": "Update Immich to {{#if newValue}}{{newValue}}{{else}}{{newVersion}}{{/if}}",
-          "prTitle": "Update Immich to {{#if newValue}}{{newValue}}{{else}}{{newVersion}}{{/if}}"
+          "labels": ["auto-merge", "immich-minor-patch"]
         }
       ]
     },
     {
       "name": "homelab:auto-deploy",
-      "description": "Services that can be auto-deployed",
+      "description": "Services that can be auto-deployed for all update types",
       "packageRules": [
         {
-          "matchPackageNames": [
-            "firefly",
-            "nextcloud",
-            "nginx-proxy-manager",
-            "nightscout",
-            "omada",
-            "renovate",
-            "mariadb",
-            "redis",
-            "alpine",
-            "valkey",
-            "postgres",
-            "mongo",
-            "jc21/nginx-proxy-manager",
-            "mbentley/omada-controller",
-            "fireflyiii/core"
+          "matchPackagePatterns": [
+            "(^|/)fireflyiii/core$",
+            "(^|/)nextcloud$",
+            "(^|/)nginx-proxy-manager$",
+            "(^|/)nightscout(-[^/]+)?$",
+            "(^|/)omada(-controller)?$",
+            "(^|/)renovate$"
           ],
           "automerge": true,
           "prPriority": 10,
-          "labels": ["auto-merge", "auto-deploy"],
-          "schedule": ["at any time"],
-          "branchTopic": "{{{depName}}}-auto-update",
-          "commitMessageTopic": "Update {{{depName}}} to {{#if newValue}}{{newValue}}{{else}}{{newVersion}}{{/if}}",
-          "prTitle": "Update {{{depName}}} to {{#if newValue}}{{newValue}}{{else}}{{newVersion}}{{/if}}"
+          "labels": ["auto-merge", "auto-deploy"]
+        }
+      ]
+    },
+    {
+      "name": "homelab:datastore-patch-only",
+      "description": "Datastores and base images: automerge minor/patch only, majors need manual approval",
+      "packageRules": [
+        {
+          "matchPackagePatterns": [
+            "(^|/)mariadb$",
+            "(^|/)redis$",
+            "(^|/)valkey$",
+            "(^|/)postgres$",
+            "(^|/)mongo(dldb)?$",
+            "(^|/)alpine$"
+          ],
+          "matchUpdateTypes": ["minor", "patch"],
+          "automerge": true,
+          "prPriority": 10,
+          "labels": ["auto-merge", "datastore"]
+        },
+        {
+          "matchPackagePatterns": [
+            "(^|/)mariadb$",
+            "(^|/)redis$",
+            "(^|/)valkey$",
+            "(^|/)postgres$",
+            "(^|/)mongo(dldb)?$",
+            "(^|/)alpine$"
+          ],
+          "matchUpdateTypes": ["major"],
+          "automerge": false,
+          "prPriority": 30,
+          "assignees": ["willemjan"],
+          "labels": ["manual-approval", "datastore-major"],
+          "schedule": ["before 5am on monday"]
         }
       ]
     }
