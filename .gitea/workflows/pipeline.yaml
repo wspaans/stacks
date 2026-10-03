@@ -95,9 +95,20 @@ jobs:
             # Add host to known_hosts
             ssh-keyscan -H $SERVICE_HOST >> ~/.ssh/known_hosts 2>/dev/null || true
 
+            # copy docker-compose.yml to container
+            echo "Copying docker-compose.yaml to ${SERVICE_USER}@${SERVICE_HOST}:${SERVICE_PATH}/"
+            cat ${service}/docker-compose.yaml | ssh -o StrictHostKeyChecking=no ${SERVICE_USER}@${SERVICE_HOST} \
+              "cat > ${SERVICE_PATH}/docker-compose.yaml"
+            
             # Deploy directly to container
-            ssh -o StrictHostKeyChecking=no ${SERVICE_USER}@${SERVICE_HOST} \
-              "cd ${SERVICE_PATH} && docker compose pull && docker compose up -d"
+            if [ "$USE_SUDO" = "true" ]; then
+              echo "Using sudo for $service..."
+              ssh -o StrictHostKeyChecking=no ${SERVICE_USER}@${SERVICE_HOST} \
+                "cd ${SERVICE_PATH} && sudo docker compose pull && sudo docker compose up -d"
+            else
+              ssh -o StrictHostKeyChecking=no ${SERVICE_USER}@${SERVICE_HOST} \
+                "cd ${SERVICE_PATH} && docker compose pull && docker compose up -d"
+            fi
           done
           
           rm -f ~/.ssh/id_rsa

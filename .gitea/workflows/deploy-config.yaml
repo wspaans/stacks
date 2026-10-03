@@ -1,53 +1,65 @@
 # .gitea/workflows/deploy-config.yaml
 services:
   firefly:
-    host: 192.168.2.59      # LXC container IP
+    host: 192.168.2.59
     user: root
-    path: /opt/firefly  # Pad IN de container
+    path: /opt/firefly 
+    sudo: false
   immich:
     host: 192.168.2.63
     user: root
     path: /opt/immich
+    sudo: false
   gitea:
     host: 192.168.2.52
     user: root
     path: /opt/gitea
+    sudo: false
   gitea-runner:
     host: 192.168.2.52
     user: root
     path: /opt/gitea-runner
+    sudo: false
   autotune:
     host: 192.168.2.13
     user: root
     path: /opt/autotune-service
+    sudo: false
   omada:
     host: 192.168.2.62
     user: root
     path: /opt/omada
+    sudo: false
   nextcloud:
     host: 192.168.2.55
     user: root
     path: /opt/nextcloud
+    sudo: false
   sonarqube:
     host: 192.168.2.49
     user: root
     path: /opt/sonarqube
+    sudo: false
   jenkins:
     host: 192.168.2.48
     user: root
     path: /opt/jenkins
+    sudo: false
   renovate:
     host: 192.168.2.14
     user: root
     path: /opt/renovate
+    sudo: false
   nightscout:
     host: 192.168.2.12
     user: administrator
     path: /home/administrator/docker
+    sudo: true
   nginx-proxy-manager:
     host: 192.168.2.10
     user: administrator
     path: /home/administrator/nginxproxymanager
+    sudo: true
   
   
   
