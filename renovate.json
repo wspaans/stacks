@@ -1,3 +1,87 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json"
+  "presets": [
+    {
+      "name": "homelab:manual-approval",
+      "description": "Services that require manual approval before deployment",
+      "packageRules": [
+        {
+          "matchPackageNames": [
+            "sonarqube",
+            "jenkins",
+            "gitea",
+            "gitea-runner"
+          ],
+          "automerge": false,
+          "prPriority": 30,
+          "assignees": ["willemjan"],
+          "labels": ["manual-approval", "security-critical"],
+          "schedule": ["before 5am on monday"],
+          "branchTopic": "{{{depName}}}-manual-approval",
+          "commitMessageTopic": "Update {{{depName}}} to {{#if newValue}}{{newValue}}{{else}}{{newVersion}}{{/if}}",
+          "prTitle": "Update {{{depName}}} to {{#if newValue}}{{newValue}}{{else}}{{newVersion}}{{/if}}"
+        }
+      ]
+    },
+    {
+      "name": "homelab:immich-major-manual",
+      "description": "Immich major versions require manual approval, minor/patch auto",
+      "packageRules": [
+        {
+          "matchPackageNames": ["immich"],
+          "matchUpdateTypes": ["major"],
+          "automerge": false,
+          "prPriority": 30,
+          "assignees": ["willemjan"],
+          "labels": ["manual-approval", "immich-major"],
+          "schedule": ["before 5am on monday"],
+          "branchTopic": "immich-major-update",
+          "commitMessageTopic": "Update Immich to major version {{#if newValue}}{{newValue}}{{else}}{{newVersion}}{{/if}}",
+          "prTitle": "Update Immich to major version {{#if newValue}}{{newValue}}{{else}}{{newVersion}}{{/if}}"
+        },
+        {
+          "matchPackageNames": ["immich"],
+          "matchUpdateTypes": ["minor", "patch"],
+          "automerge": true,
+          "prPriority": 10,
+          "labels": ["auto-merge", "immich-minor-patch"],
+          "schedule": ["at any time"],
+          "branchTopic": "immich-minor-patch-update",
+          "commitMessageTopic": "Update Immich to {{#if newValue}}{{newValue}}{{else}}{{newVersion}}{{/if}}",
+          "prTitle": "Update Immich to {{#if newValue}}{{newValue}}{{else}}{{newVersion}}{{/if}}"
+        }
+      ]
+    },
+    {
+      "name": "homelab:auto-deploy",
+      "description": "Services that can be auto-deployed",
+      "packageRules": [
+        {
+          "matchPackageNames": [
+            "firefly",
+            "nextcloud",
+            "nginx-proxy-manager",
+            "nightscout",
+            "omada",
+            "renovate",
+            "mariadb",
+            "redis",
+            "alpine",
+            "valkey",
+            "postgres",
+            "mongo",
+            "jc21/nginx-proxy-manager",
+            "mbentley/omada-controller",
+            "fireflyiii/core"
+          ],
+          "automerge": true,
+          "prPriority": 10,
+          "labels": ["auto-merge", "auto-deploy"],
+          "schedule": ["at any time"],
+          "branchTopic": "{{{depName}}}-auto-update",
+          "commitMessageTopic": "Update {{{depName}}} to {{#if newValue}}{{newValue}}{{else}}{{newVersion}}{{/if}}",
+          "prTitle": "Update {{{depName}}} to {{#if newValue}}{{newValue}}{{else}}{{newVersion}}{{/if}}"
+        }
+      ]
+    }
+  ]
 }
