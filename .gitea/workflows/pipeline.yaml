@@ -79,22 +79,42 @@ jobs:
             echo "  cd /opt/$service && docker compose pull && docker compose up -d"
           done
 
+      # Install yq voor YAML parsing ---
+      - name: Install yq
+        run: |
+          sudo apt-get update && sudo apt-get install -y wget
+          wget -qO /usr/local/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
+          chmod +x /usr/local/bin/yq
+
       - name: Deploy Auto Services
         if: steps.detect.outputs.auto_services != ''
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_USER: ${{ secrets.SSH_USER }}
         run: |
           mkdir -p ~/.ssh
           echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H $SSH_HOST >> ~/.ssh/known_hosts 2>/dev/null || true
-          
+
           echo "Auto-deploying services: ${{ steps.detect.outputs.auto_services }}"
           for service in ${{ steps.detect.outputs.auto_services }}; do
             echo "Deploying $service..."
-            ssh -o StrictHostKeyChecking=no $SSH_USER@$SSH_HOST "cd /opt/$service && docker compose pull && docker compose up -d"
+
+            # read config for this service
+            SERVICE_HOST=$(yq e '.services."'$service'".host' .gitea/workflows/deploy-config.yaml)
+            SERVICE_USER=$(yq e '.services."'$service'".user // "root"' .gitea/workflows/deploy-config.yaml)
+            SERVICE_PATH=$(yq e '.services."'$service'".path' .gitea/workflows/deploy-config.yaml)
+
+            if [ -z "$SERVICE_HOST" ] || [ -z "$SERVICE_PATH" ]; then
+              echo "::error::No deploy config found for service: $service"
+                exit 1
+            fi
+            
+            # Add host to known_hosts
+            ssh-keyscan -H $SERVICE_HOST >> ~/.ssh/known_hosts 2>/dev/null || true
+
+            # Deploy directly to container
+            ssh -o StrictHostKeyChecking=no ${SERVICE_USER}@${SERVICE_HOST} \
+              "cd ${SERVICE_PATH} && docker compose pull && docker compose up -d"
           done
           
           rm -f ~/.ssh/id_rsa
