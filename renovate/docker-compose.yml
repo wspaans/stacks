@@ -1,6 +1,6 @@
 services:
   renovate:
-    image: renovate/renovate:44.151.5
+    image: renovate/renovate:44.153.0
     container_name: renovate
     restart: unless-stopped
     env_file:
