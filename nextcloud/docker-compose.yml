@@ -35,16 +35,16 @@ services:
       - REDIS_HOST=redis
       - NEXTCLOUD_ADMIN_USER=willemjan
       - NEXTCLOUD_ADMIN_PASSWORD=${NC_ADMIN_PASSWORD}
-      - NEXTCLOUD_TRUSTED_DOMAINS=nextcloud.zb-kw.duckdns.org 192.168.2.55
+      - NEXTCLOUD_TRUSTED_DOMAINS=nextcloud.labzand.com 192.168.2.55
       - NEXTCLOUD_DATA_DIR=/var/www/html/data
       - OVERWRITEPROTOCOL=https
-      - OVERWRITEHOST=nextcloud.zb-kw.duckdns.org
-      - OVERWRITECLIURL=https://nextcloud.zb-kw.duckdns.org
-      - TRUSTED_PROXIES=192.168.2.10
+      - OVERWRITEHOST=nextcloud.labzand.com
+      - OVERWRITECLIURL=https://nextcloud.labzand.com
+      - TRUSTED_PROXIES=192.168.2.30
       - SMTP_HOST=192.168.2.58
       - SMTP_PORT=25
       - MAIL_FROM_ADDRESS=nextcloud
-      - MAIL_DOMAIN=zb.lan
+      - MAIL_DOMAIN=labzand.com
       - PHP_MEMORY_LIMIT=512M
       - PHP_UPLOAD_LIMIT=10G
 
