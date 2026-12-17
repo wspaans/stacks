@@ -4,7 +4,7 @@ services:
     container_name: nightscout
     environment:
       MONGO_CONNECTION: mongodb://mongo:27017/nightscout
-      AUTH_DEFAULT_ROLES: readable
+      AUTH_DEFAULT_ROLES: denied
       ALARM_HIGH: off
       ALARM_LOW: off
       ALARM_TIMEAGO_URGENT: off
@@ -49,11 +49,6 @@ services:
     container_name: mongo
     volumes:
       - ./data:/data/db
-    ports:
-      - "27017:27017"
-      - "27018:27018"
-      - "27019:27019"
-      - "28017:28017"
     restart: always
     networks:
       - nightscout_net

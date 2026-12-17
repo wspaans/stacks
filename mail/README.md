@@ -81,7 +81,7 @@ myhostname = mail.zb.lan
 
 The file `/etc/postfix/sasl_passwd` contains:
 ```
-[smtp.gmail.com]:587    wulsspaans@gmail.com:urvpqiihlzarsqeh
+[smtp.labzand.com]:587    relay@labzand.com:****************
 ```
 
 > **Security Note**: This password appears to be in plain text. Consider using a more secure method for storing credentials.
