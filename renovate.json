@@ -74,6 +74,14 @@
       "assignees": ["willemjan"],
       "labels": ["manual-approval", "datastore-major"],
       "schedule": ["before 5am on monday"]
+    },
+    {
+      "matchPackageNames": ["ghcr.io/immich-app/postgres"],
+      "automerge": false,
+      "prPriority": 30,
+      "assignees": ["willemjan"],
+      "labels": ["manual-approval", "immich-postgres"],
+      "schedule": ["before 5am on monday"]
     }
   ]
 }
