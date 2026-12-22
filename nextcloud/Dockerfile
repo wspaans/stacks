@@ -1,3 +1,4 @@
+# Nextcloud Apache image with PHP smbclient for Proxmox SMB External Storage
 FROM nextcloud:34.0.7-apache
 
 RUN apt-get update \

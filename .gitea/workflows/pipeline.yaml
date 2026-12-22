@@ -22,10 +22,10 @@ jobs:
           PREV_COMMIT=$(git rev-parse HEAD~1 2>/dev/null || echo "")
           if [ -z "$PREV_COMMIT" ]; then
             # Eerste commit of shallow clone: check alle docker-compose/Dockerfile bestanden
-            CHANGED_FILES=$(git ls-files | grep -E '(docker-compose\.(yml|yaml)|Dockerfile)$' | sed -E 's|/(docker-compose\.(yml|yaml)|Dockerfile)$||' | sort | uniq)
+            CHANGED_FILES=$(git ls-files | grep -E '(docker-compose\.(yml|yaml)|Dockerfile)$' | sed -E 's#/(docker-compose\.(yml|yaml)|Dockerfile)$##' | sort | uniq)
           else
             # Normale diff tussen vorige en huidige commit
-            CHANGED_FILES=$(git diff --name-only $PREV_COMMIT HEAD | grep -E '(docker-compose\.(yml|yaml)|Dockerfile)$' | sed -E 's|/(docker-compose\.(yml|yaml)|Dockerfile)$||' | sort | uniq || true)
+            CHANGED_FILES=$(git diff --name-only $PREV_COMMIT HEAD | grep -E '(docker-compose\.(yml|yaml)|Dockerfile)$' | sed -E 's#/(docker-compose\.(yml|yaml)|Dockerfile)$##' | sort | uniq || true)
           fi
 
           echo "Detected changed services: $CHANGED_FILES"
@@ -86,6 +86,7 @@ jobs:
             SERVICE_HOST=$(yq e '.services."'$service'".host' .gitea/workflows/deploy-config.yaml)
             SERVICE_USER=$(yq e '.services."'$service'".user // "root"' .gitea/workflows/deploy-config.yaml)
             SERVICE_PATH=$(yq e '.services."'$service'".path' .gitea/workflows/deploy-config.yaml)
+            USE_SUDO=$(yq e '.services."'$service'".sudo // "false"' .gitea/workflows/deploy-config.yaml)
 
             if [ -z "$SERVICE_HOST" ] || [ -z "$SERVICE_PATH" ]; then
               echo "::error::No deploy config found for service: $service"
