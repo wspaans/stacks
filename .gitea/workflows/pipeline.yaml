@@ -101,24 +101,26 @@ jobs:
             cat ${service}/docker-compose.yml | ssh -o StrictHostKeyChecking=no ${SERVICE_USER}@${SERVICE_HOST} \
               "cat > ${SERVICE_PATH}/docker-compose.yml"
 
+            SUDO=""
+            if [ "$USE_SUDO" = "true" ]; then
+              echo "Using sudo for $service..."
+              SUDO="sudo "
+            fi
+
             if [ -f "${service}/Dockerfile" ]; then
               echo "Copying Dockerfile to ${SERVICE_USER}@${SERVICE_HOST}:${SERVICE_PATH}/"
               cat ${service}/Dockerfile | ssh -o StrictHostKeyChecking=no ${SERVICE_USER}@${SERVICE_HOST} \
                 "cat > ${SERVICE_PATH}/Dockerfile"
-              DEPLOY_CMD="docker compose build --pull && docker compose up -d"
+              DEPLOY_CMD="${SUDO}docker compose build --pull && ${SUDO}docker compose up -d"
             else
-              DEPLOY_CMD="docker compose pull && docker compose up -d"
+              DEPLOY_CMD="${SUDO}docker compose pull && ${SUDO}docker compose up -d"
             fi
 
+            CLEANUP_CMD="${SUDO}docker image prune -af --filter 'until=168h' && ${SUDO}docker builder prune -f --filter 'until=168h'"
+
             # Deploy directly to container
-            if [ "$USE_SUDO" = "true" ]; then
-              echo "Using sudo for $service..."
-              ssh -o StrictHostKeyChecking=no ${SERVICE_USER}@${SERVICE_HOST} \
-                "cd ${SERVICE_PATH} && sudo ${DEPLOY_CMD}"
-            else
-              ssh -o StrictHostKeyChecking=no ${SERVICE_USER}@${SERVICE_HOST} \
-                "cd ${SERVICE_PATH} && ${DEPLOY_CMD}"
-            fi
+            ssh -o StrictHostKeyChecking=no ${SERVICE_USER}@${SERVICE_HOST} \
+              "cd ${SERVICE_PATH} && ${DEPLOY_CMD} && ${CLEANUP_CMD}"
           done
           
           rm -f ~/.ssh/id_rsa
