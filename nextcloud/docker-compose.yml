@@ -41,7 +41,7 @@ services:
       - OVERWRITEPROTOCOL=https
       - OVERWRITEHOST=nextcloud.labzand.com
       - OVERWRITECLIURL=https://nextcloud.labzand.com
-      - TRUSTED_PROXIES=192.168.2.30
+      - TRUSTED_PROXIES=192.168.2.0/24
       - SMTP_HOST=192.168.2.58
       - SMTP_PORT=25
       - MAIL_FROM_ADDRESS=nextcloud

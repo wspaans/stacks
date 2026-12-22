@@ -21,11 +21,11 @@ jobs:
           # Veilige git diff die niet faalt bij geen wijzigingen of shallow clones
           PREV_COMMIT=$(git rev-parse HEAD~1 2>/dev/null || echo "")
           if [ -z "$PREV_COMMIT" ]; then
-            # Eerste commit of shallow clone: check alle docker-compose bestanden
-            CHANGED_FILES=$(git ls-files | grep -E 'docker-compose\.(yml|yaml)$' | sed 's|/docker-compose\.[yamlyml]*$||' | sort | uniq)
+            # Eerste commit of shallow clone: check alle docker-compose/Dockerfile bestanden
+            CHANGED_FILES=$(git ls-files | grep -E '(docker-compose\.(yml|yaml)|Dockerfile)$' | sed -E 's|/(docker-compose\.(yml|yaml)|Dockerfile)$||' | sort | uniq)
           else
             # Normale diff tussen vorige en huidige commit
-            CHANGED_FILES=$(git diff --name-only $PREV_COMMIT HEAD | grep -E 'docker-compose\.(yml|yaml)$' | sed 's|/docker-compose\.[yamlyml]*$||' | sort | uniq || true)
+            CHANGED_FILES=$(git diff --name-only $PREV_COMMIT HEAD | grep -E '(docker-compose\.(yml|yaml)|Dockerfile)$' | sed -E 's|/(docker-compose\.(yml|yaml)|Dockerfile)$||' | sort | uniq || true)
           fi
 
           echo "Detected changed services: $CHANGED_FILES"
@@ -95,19 +95,28 @@ jobs:
             # Add host to known_hosts
             ssh-keyscan -H $SERVICE_HOST >> ~/.ssh/known_hosts 2>/dev/null || true
 
-            # copy docker-compose.yml to container
+            # copy docker-compose.yml (and Dockerfile if present) to container
             echo "Copying docker-compose.yml to ${SERVICE_USER}@${SERVICE_HOST}:${SERVICE_PATH}/"
             cat ${service}/docker-compose.yml | ssh -o StrictHostKeyChecking=no ${SERVICE_USER}@${SERVICE_HOST} \
               "cat > ${SERVICE_PATH}/docker-compose.yml"
-            
+
+            if [ -f "${service}/Dockerfile" ]; then
+              echo "Copying Dockerfile to ${SERVICE_USER}@${SERVICE_HOST}:${SERVICE_PATH}/"
+              cat ${service}/Dockerfile | ssh -o StrictHostKeyChecking=no ${SERVICE_USER}@${SERVICE_HOST} \
+                "cat > ${SERVICE_PATH}/Dockerfile"
+              DEPLOY_CMD="docker compose build --pull && docker compose up -d"
+            else
+              DEPLOY_CMD="docker compose pull && docker compose up -d"
+            fi
+
             # Deploy directly to container
             if [ "$USE_SUDO" = "true" ]; then
               echo "Using sudo for $service..."
               ssh -o StrictHostKeyChecking=no ${SERVICE_USER}@${SERVICE_HOST} \
-                "cd ${SERVICE_PATH} && sudo docker compose pull && sudo docker compose up -d"
+                "cd ${SERVICE_PATH} && sudo ${DEPLOY_CMD}"
             else
               ssh -o StrictHostKeyChecking=no ${SERVICE_USER}@${SERVICE_HOST} \
-                "cd ${SERVICE_PATH} && docker compose pull && docker compose up -d"
+                "cd ${SERVICE_PATH} && ${DEPLOY_CMD}"
             fi
           done
           

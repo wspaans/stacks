@@ -17,26 +17,25 @@
       "branchTopic": "{{{depName}}}-manual-approval"
     },
     {
-      "matchPackagePatterns": ["(^|/)immich(-server|-web|-machine-learning)?$"],
+      "matchPackagePatterns": ["(^|/)immich(-server|-web|-machine-learning)?$", "(^|/)nextcloud$"],
       "matchUpdateTypes": ["major"],
       "automerge": false,
       "prPriority": 30,
       "assignees": ["willemjan"],
-      "labels": ["manual-approval", "immich-major"],
+      "labels": ["manual-approval", "major-update"],
       "schedule": ["before 5am on monday"],
-      "branchTopic": "immich-major-update"
+      "branchTopic": "{{{depName}}}-major-update"
     },
     {
-      "matchPackagePatterns": ["(^|/)immich(-server|-web|-machine-learning)?$"],
+      "matchPackagePatterns": ["(^|/)immich(-server|-web|-machine-learning)?$", "(^|/)nextcloud$"],
       "matchUpdateTypes": ["minor", "patch"],
       "automerge": true,
       "prPriority": 10,
-      "labels": ["auto-merge", "immich-minor-patch"]
+      "labels": ["auto-merge", "minor-patch"]
     },
     {
       "matchPackagePatterns": [
         "(^|/)fireflyiii/core$",
-        "(^|/)nextcloud$",
         "(^|/)nginx-proxy-manager$",
         "(^|/)nightscout(-[^/]+)?$",
         "(^|/)omada(-controller)?$",
