@@ -36,10 +36,8 @@
     {
       "matchPackagePatterns": [
         "(^|/)fireflyiii/core$",
-        "(^|/)nginx-proxy-manager$",
         "(^|/)nightscout(-[^/]+)?$",
-        "(^|/)omada(-controller)?$",
-        "(^|/)renovate$"
+        "(^|/)omada(-controller)?$"
       ],
       "automerge": true,
       "prPriority": 10,

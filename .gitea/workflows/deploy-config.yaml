@@ -45,23 +45,9 @@ services:
     user: root
     path: /opt/jenkins
     sudo: false
-  renovate:
-    host: 192.168.2.14
-    user: root
-    path: /opt/renovate
-    sudo: false
   nightscout:
     host: 192.168.2.12
     user: administrator
     path: /home/administrator/docker
     sudo: true
-  nginx-proxy-manager:
-    host: 192.168.2.10
-    user: administrator
-    path: /home/administrator/nginxproxymanager
-    sudo: true
-  
-  
-  
-  
   # Voeg andere services toe

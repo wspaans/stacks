@@ -17,7 +17,7 @@ services:
     ports:
       - "9000:9000"
   db:
-    image: postgres:18
+    image: postgres:18.7
     container_name: sonarqube-db
     restart: unless-stopped
     environment:

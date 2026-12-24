@@ -107,20 +107,22 @@ jobs:
               SUDO="sudo "
             fi
 
+            PRE_CLEANUP="${SUDO}docker image prune -af --filter 'until=168h' && ${SUDO}docker builder prune -f --filter 'until=168h'"
+            AGGRESSIVE_CLEANUP="${SUDO}docker image prune -af && ${SUDO}docker builder prune -af"
+            POST_CLEANUP="${SUDO}docker image prune -f"
+
             if [ -f "${service}/Dockerfile" ]; then
               echo "Copying Dockerfile to ${SERVICE_USER}@${SERVICE_HOST}:${SERVICE_PATH}/"
               cat ${service}/Dockerfile | ssh -o StrictHostKeyChecking=no ${SERVICE_USER}@${SERVICE_HOST} \
                 "cat > ${SERVICE_PATH}/Dockerfile"
-              DEPLOY_CMD="${SUDO}docker compose build --pull && ${SUDO}docker compose up -d"
+              FETCH_CMD="${SUDO}docker compose build --pull"
             else
-              DEPLOY_CMD="${SUDO}docker compose pull && ${SUDO}docker compose up -d"
+              FETCH_CMD="${SUDO}docker compose pull"
             fi
 
-            CLEANUP_CMD="${SUDO}docker image prune -af --filter 'until=168h' && ${SUDO}docker builder prune -f --filter 'until=168h'"
-
-            # Deploy directly to container
+            # Pre-clean old images, pull/build (with aggressive-prune retry on disk-full), then bring up and tidy
             ssh -o StrictHostKeyChecking=no ${SERVICE_USER}@${SERVICE_HOST} \
-              "cd ${SERVICE_PATH} && ${DEPLOY_CMD} && ${CLEANUP_CMD}"
+              "cd ${SERVICE_PATH} && (${PRE_CLEANUP} || true) && (${FETCH_CMD} || (echo 'Pull/build failed — running aggressive prune of unused images and retrying...' && ${AGGRESSIVE_CLEANUP} && ${FETCH_CMD})) && ${SUDO}docker compose up -d && (${POST_CLEANUP} || true)"
           done
           
           rm -f ~/.ssh/id_rsa
