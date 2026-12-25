@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 2
 
@@ -83,10 +83,10 @@ jobs:
             echo "Deploying $service..."
 
             # read config for this service
-            SERVICE_HOST=$(yq e '.services."'$service'".host' .gitea/workflows/deploy-config.yaml)
-            SERVICE_USER=$(yq e '.services."'$service'".user // "root"' .gitea/workflows/deploy-config.yaml)
-            SERVICE_PATH=$(yq e '.services."'$service'".path' .gitea/workflows/deploy-config.yaml)
-            USE_SUDO=$(yq e '.services."'$service'".sudo // "false"' .gitea/workflows/deploy-config.yaml)
+            SERVICE_HOST=$(yq e '.services."'$service'".host' .gitea/deploy-config.yaml)
+            SERVICE_USER=$(yq e '.services."'$service'".user // "root"' .gitea/deploy-config.yaml)
+            SERVICE_PATH=$(yq e '.services."'$service'".path' .gitea/deploy-config.yaml)
+            USE_SUDO=$(yq e '.services."'$service'".sudo // "false"' .gitea/deploy-config.yaml)
 
             if [ -z "$SERVICE_HOST" ] || [ -z "$SERVICE_PATH" ]; then
               echo "::error::No deploy config found for service: $service"
